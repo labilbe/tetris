@@ -125,7 +125,7 @@ L'écran de pause propose « Reprendre » et « Retour au menu ». En fin de par
 - Grille de 10 × 20 cases, 7 pièces classiques (I, J, L, O, S, T, Z).
 - Distribution en « sac de 7 » : chaque pièce sort une fois par cycle.
 - Score par lignes effacées simultanément : 100 / 300 / 500 / 800, multiplié par le niveau.
-- Le niveau augmente toutes les 10 lignes et accélère la descente.
+- Le niveau augmente toutes les 10 lignes et accélère la descente. Il s'annonce : trois notes qui montent, et un claquement sur son chiffre dans le panneau.
 - Une projection translucide peut indiquer où la pièce va atterrir : affichée par défaut, elle se coupe avec `G` ou la case « Projection », et le choix est mémorisé par le navigateur.
 
 ## Architecture
@@ -142,7 +142,7 @@ src/
     player.js     où poser la pièce : décision pure, sans horloge ni réseau
   render/       affichage
     canvas.js     dessine un état reçu en paramètre
-    hud.js        score, niveau, overlay pause / fin de partie
+    hud.js        score, niveau (et son claquement), overlay pause / fin de partie
   input/
     keyboard.js   traduit les touches en actions
     gamepad.js    traduit les manettes en actions, en les interrogeant
@@ -151,6 +151,7 @@ src/
   audio/
     midi.js       lecteur de fichier MIDI, sans dépendance
     music.js      synthèse Web Audio, calée sur l'état du jeu
+    sfx.js        effets sonores : de courtes notes, jouées à l'événement
   net/
     protocol.js   vocabulaire réseau, partagé avec le relais
     transport.js  le contrat d'acheminement des actions, et le mode solo
@@ -181,6 +182,7 @@ test/
   bots.test.js      tests du pilote des adversaires artificiels
   multiplex.test.js instantané de plateau et caméra
   ai.test.js        décision de l'IA et tirage du handicap
+  hud.test.js       le panneau : le niveau franchi, signalé une fois
   absences.test.js  gel de la partie : coupure annoncée, et joueur devenu muet
   installation.test.js  bouton d'installation, et fichiers mis en cache
 ```
@@ -450,3 +452,21 @@ La musique tourne en boucle pendant la partie et s'arrête en même temps que le
 Elle est active par défaut. Les navigateurs interdisent de lancer du son avant un geste de l'utilisateur : c'est le rôle du menu de démarrage — le clic sur « Partie solo » est ce geste, et la musique part donc en même temps que la partie.
 
 Pour changer de morceau, il suffit de remplacer `assets/korobeiniki.mid` par un autre fichier MIDI (ou de passer `src` à `createMusic`).
+
+## Le niveau qui monte
+
+Le niveau est la mesure qui change le jeu : les pièces tombent plus vite, et depuis peu les voisins prennent dix blocs. Il montait pourtant en silence, dans un coin du panneau que personne ne regarde — on jouait, et la chute accélérait sans qu'on sache pourquoi.
+
+Il s'annonce donc de deux façons à la fois, parce qu'aucune des deux ne suffit seule :
+
+- **trois notes qui montent** — sol, do, sol, dans l'aigu pour passer par-dessus la musique plutôt que de s'y mêler. Elles montent, et c'est tout le propos : rien à reconnaître, juste à entendre que quelque chose a progressé ;
+- **un claquement sur le chiffre** — il grossit d'un coup, passe à la couleur d'accent, puis se détend. C'est lui qui dit *où* regarder, et il reste le seul signal pour qui joue sans son.
+
+Les effets vivent dans `src/audio/sfx.js`, à côté de la musique mais séparés d'elle : `music.js` lit un fichier et tient un planificateur réveillé toutes les 25 ms, alors qu'ici un événement arrive, le son part, et il ne reste rien à entretenir entre deux. Rien non plus à négocier avec le navigateur — un effet ne part qu'en pleine partie, donc toujours après le clic qui l'a lancée.
+
+Ils suivent la case « Musique » : couper le son veut dire le silence, pas la musique en moins.
+
+**C'est le panneau qui remarque la montée**, et non le câblage : il écrit déjà le chiffre à chaque image, il est donc le seul à savoir qu'il a changé. Il fait claquer son chiffre et prévient `main.js` pour le son. La comparaison est stricte (`>`) : une partie neuve repart du niveau 1, et cette descente-là n'est pas un niveau franchi.
+
+**Mouvement réduit** (`prefers-reduced-motion`) : le chiffre s'allume sans bouger. L'effacer tout à fait laisserait le niveau monter en silence pour ceux-là seuls.
+

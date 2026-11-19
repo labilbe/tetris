@@ -22,7 +22,7 @@
  * modules de deux versions tomberait en panne de la facon la plus obscure qui
  * soit.
  */
-const CACHE = 'tetris-v14';
+const CACHE = 'tetris-v15';
 
 /**
  * Tout ce qu'il faut pour jouer, relu au premier chargement.
@@ -44,6 +44,7 @@ const FICHIERS = [
   'src/ai/player.js',
   'src/audio/midi.js',
   'src/audio/music.js',
+  'src/audio/sfx.js',
   'src/engine/constants.js',
   'src/engine/rng.js',
   'src/engine/state.js',

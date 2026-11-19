@@ -4,6 +4,7 @@
  */
 
 import { createMusic } from './audio/music.js';
+import { createSfx } from './audio/sfx.js';
 import { STATUS } from './engine/constants.js';
 import { createState, reduce, tick } from './engine/state.js';
 import { createKeyboardInput } from './input/keyboard.js';
@@ -34,6 +35,12 @@ const renderer = createRenderer({
 const rivalCanvas = document.getElementById('rival');
 const rivalRenderer = createRivalRenderer(rivalCanvas);
 
+const music = createMusic();
+
+// Les effets suivent le meme reglage que la musique : la case du panneau coupe
+// le son, pas seulement le morceau.
+const sfx = createSfx();
+
 const hud = createHud({
   score: document.getElementById('score'),
   lines: document.getElementById('lines'),
@@ -43,9 +50,9 @@ const hud = createHud({
   overlayText: document.getElementById('overlay-text'),
   resume: document.getElementById('resume'),
   toMenu: document.getElementById('to-menu'),
+  // Le niveau franchi : le panneau le fait claquer, et le son part d'ici.
+  onNiveau: () => sfx.niveau(),
 });
-
-const music = createMusic();
 
 const ghostCheckbox = document.getElementById('ghost');
 const musicCheckbox = document.getElementById('music');
@@ -124,6 +131,7 @@ function setGhostVisible(visible) {
 
 function setMusicEnabled(enabled) {
   music.setEnabled(enabled);
+  sfx.setEnabled(enabled);
   musicCheckbox.checked = enabled;
   writePreference(MUSIC_PREFERENCE, enabled);
 }

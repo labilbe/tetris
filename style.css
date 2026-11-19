@@ -571,3 +571,42 @@ kbd {
   outline: none;
   border-color: var(--accent);
 }
+
+/*
+ * Le niveau qui monte : un claquement sur le chiffre.
+ *
+ * Il monte pendant qu'on regarde le plateau, et le panneau lateral n'attire
+ * l'oeil que si quelque chose y bouge. Le son l'annonce, ce claquement dit ou
+ * regarder — et comme le niveau accelere la chute, mieux vaut l'avoir vu.
+ *
+ * transform-origin a droite : la colonne des chiffres est alignee a droite, le
+ * claquement se detend donc vers l'interieur du panneau plutot que par-dessus
+ * son bord.
+ */
+.stats dd.monte {
+  animation: claquement 420ms ease-out;
+  transform-origin: right center;
+}
+
+@keyframes claquement {
+  0% { transform: scale(1); }
+  /* Le coup, bref et deja a l'accent : c'est l'image qu'on retient. */
+  18% { transform: scale(1.45); color: var(--accent); text-shadow: 0 0 12px var(--accent); }
+  /* Puis la detente, plus longue que le coup, qui ramene le chiffre au calme. */
+  100% { transform: scale(1); color: var(--text); text-shadow: none; }
+}
+
+/*
+ * Mouvement reduit : le chiffre s'allume sans bouger. L'effacer laisserait le
+ * niveau monter en silence pour ceux-la seuls, alors que la couleur suffit a
+ * attirer l'oeil.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .stats dd.monte { animation-name: claquement-sobre; }
+}
+
+@keyframes claquement-sobre {
+  0% { color: var(--text); }
+  18% { color: var(--accent); }
+  100% { color: var(--text); }
+}

@@ -16,10 +16,46 @@ const OUTCOME_TEXT = {
 };
 
 /**
- * @param {Record<string, HTMLElement>} elements
+ * Classe du claquement sur le chiffre du niveau. Elle est retiree avant d'etre
+ * remise : une animation CSS ne repart pas si la classe y est deja.
  */
-export function createHud({ score, lines, level, toggle, overlay, overlayText, resume, toMenu }) {
+const MONTE = 'monte';
+
+/**
+ * @param {Record<string, HTMLElement> & { onNiveau?: () => void }} elements
+ */
+export function createHud({
+  score,
+  lines,
+  level,
+  toggle,
+  overlay,
+  overlayText,
+  resume,
+  toMenu,
+  onNiveau = () => {},
+}) {
   let shown = null; // evite de reecrire le DOM a chaque frame
+  let niveau = null; // dernier niveau vu, pour ne le signaler qu'une fois
+
+  /**
+   * Le niveau vient de monter : le chiffre claque, et l'appelant est prevenu
+   * pour le son.
+   *
+   * Le niveau change au milieu d'une partie ou l'on regarde tomber les pieces,
+   * pas le panneau lateral. Sans ce claquement, la seule des trois mesures qui
+   * change quelque chose au jeu — les pieces tombent plus vite, et les voisins
+   * prennent des blocs — montait en silence.
+   */
+  function franchi() {
+    // Retirer, forcer un calcul de style, remettre : sinon le navigateur ne
+    // voit qu'un etat inchange et l'animation ne rejoue pas au niveau suivant.
+    level.classList.remove(MONTE);
+    void level.offsetWidth;
+    level.classList.add(MONTE);
+
+    onNiveau();
+  }
 
   return {
     /**
@@ -30,6 +66,12 @@ export function createHud({ score, lines, level, toggle, overlay, overlayText, r
       score.textContent = state.score;
       lines.textContent = state.lines;
       level.textContent = state.level;
+
+      // Strictement superieur : une partie neuve repart du niveau 1, et cette
+      // chute-la n'est pas un niveau franchi. La premiere image non plus, d'ou
+      // le niveau inconnu au depart.
+      if (niveau !== null && state.level > niveau) franchi();
+      niveau = state.level;
 
       const key = outcome ?? state.status;
       if (key === shown) return;
