@@ -10,8 +10,13 @@
   <!-- Le jeu s'installe : le manifeste lui donne son nom, son icone et sa
        fenetre, et sw.js le met en cache pour qu'il se lance hors ligne. -->
   <link rel="manifest" href="manifest.webmanifest">
-  <!-- iOS ignore le manifeste : c'est a ces deux balises qu'il reconnait une
-       application a ajouter a l'ecran d'accueil. -->
+  <!-- Le nom standard de « ouvre-moi en plein ecran, sans la barre du
+       navigateur ». Chrome a cesse de lire la variante apple- et avertit en
+       console tant qu'il ne trouve que celle-la. -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <!-- iOS ignore le manifeste : c'est a ces trois balises qu'il reconnait une
+       application a ajouter a l'ecran d'accueil. La variante apple- reste donc,
+       a cote de la standard : Safari ne lit que celle-ci. -->
   <link rel="apple-touch-icon" href="assets/icone-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="TETЯIS">
